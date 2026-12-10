@@ -40,10 +40,14 @@ if prompt := st.chat_input("What is up?"):
     with st.chat_message("assistant"):
         run = client.beta.threads.runs.create_and_poll(thread_id=thread.id,
   assistant_id="asst_jD1C0Xx5vXXD17Y6R33gAdiS",)
-        while True:
-            if run.status == 'completed': 
-                messages = client.beta.threads.messages.list(thread_id=thread.id)
-                break
+        # create_and_poll already blocks until the run reaches a terminal
+        # state, so just check the result. The old `while True` loop never
+        # re-fetched the run and spun forever (100% CPU) on any non-completed
+        # status.
+        if run.status != 'completed':
+            st.error(f"Assistant run did not complete (status: {run.status}).")
+            st.stop()
+        messages = client.beta.threads.messages.list(thread_id=thread.id)
         print(messages)
         response = messages.data[0].content[0].text.value
         # st.markdown(response)
