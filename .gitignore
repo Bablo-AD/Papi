@@ -8,3 +8,6 @@
 /gantry/env
 *.env
 *.toml
+# Build artifacts
+/requester/my_request
+requester/my_request
